@@ -1,0 +1,70 @@
+# Render Blueprint — one Web Service runs the homepage, API, Discord bot,
+# Telegram bot, scanner and outbox worker from a single process (main.py).
+services:
+  - type: web
+    name: solana-meme-tracker
+    runtime: python
+    plan: free            # always-on fits in 750 free instance-hours; see README for the sleep caveat
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -u main.py
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # ---- Telegram (optional: leave TELEGRAM_BOT_TOKEN empty for Discord-only)
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false        # e.g. https://solana-meme-tracker.onrender.com
+      # ---- Discord behaviour
+      - key: ENABLE_MESSAGE_SCANNING
+        value: "true"
+      - key: BRAND_NAME
+        value: "Solana Meme Tracker"
+      - key: DISCORD_INVITE_URL
+        sync: false
+      # ---- AI (optional)
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: "https://api.openai.com/v1"
+      - key: AI_MODEL
+        value: "gpt-4o-mini"
+      # ---- market data
+      - key: HELIUS_API_KEY
+        sync: false
+      - key: HELIUS_WEBHOOK_SECRET
+        sync: false
+      - key: WEBHOOK_BASE_URL
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false
+      - key: SOLANA_RPC_FALLBACK_URL
+        sync: false
+      - key: MADEONSOL_API_KEY
+        sync: false
+      - key: PORT
+        value: "10000"
+      - key: DEFAULT_SCAN_MODE
+        value: medium
+      - key: SCAN_INTERVAL_SECONDS
+        value: "30"
+      - key: TRACKING_WINDOW_HOURS
+        value: "24"
+      - key: RPC_DAILY_REQUEST_BUDGET
+        value: "2000"
+      - key: RPC_MIN_GAP_SECONDS
+        value: "1.0"
+      - key: DEAD_TOKEN_MINUTES
+        value: "60"
+      - key: DEAD_DELETE_HOURS
+        value: "24"

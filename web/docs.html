@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs — {{BRAND}}</title>
+<style>
+  :root{--bg:#08080d;--panel:#11111a;--panel2:#161623;--line:#26263a;--text:#eceaf6;--muted:#9a98b3;--purple:#9945ff;--teal:#14f195;--amber:#f5c451}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--teal);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
+  .brand{font-weight:800;font-size:18px;display:flex;gap:9px;align-items:center;color:var(--text)}
+  .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--purple),var(--teal));display:inline-block}
+  nav .links{display:flex;gap:20px;font-size:14px;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:44px;padding:34px 0 60px}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}.toc{display:none}}
+  .toc{position:sticky;top:20px;align-self:start;font-size:14px}
+  .toc div{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .toc a{display:block;color:var(--muted);padding:4px 0} .toc a:hover{color:var(--text);text-decoration:none}
+  h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;margin:6px 0 10px}
+  h2{font-size:24px;letter-spacing:-.02em;margin:46px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+  h3{font-size:17px;margin:22px 0 6px}
+  p,li{color:#cfcce2} .muted{color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-size:13px;line-height:1.55}
+  pre code{background:none;border:none;padding:0}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0}
+  th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid rgba(38,38,58,.7);vertical-align:top;color:#d6d3ea}
+  td:first-child{white-space:nowrap}
+  .tile{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .tile b{color:var(--text)}
+  .note{border-left:3px solid var(--purple);background:rgba(153,69,255,.08);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .ok{color:var(--teal);font-weight:700} .warn{color:var(--amber);font-weight:700}
+  footer{padding:28px 0 50px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="/"><span class="logo"></span>{{BRAND}}</a>
+    <div class="links"><a href="/">Home</a><a href="/docs">Docs</a><a href="/api/tokens">API</a><a href="/health">Status</a></div>
+  </nav>
+
+  <div class="layout">
+    <aside class="toc">
+      <div>On this page</div>
+      <a href="#quickstart">Quick start</a>
+      <a href="#onboarding">One-click onboarding</a>
+      <a href="#commands">Commands</a>
+      <a href="#alerts">Alert types</a>
+      <a href="#presets">Presets &amp; filters</a>
+      <a href="#telegram">Telegram specifics</a>
+      <a href="#calls">Calls &amp; leaderboard</a>
+      <a href="#ai">AI features</a>
+      <a href="#api">API reference</a>
+      <a href="#hosting">Hosting &amp; env vars</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </aside>
+
+    <main>
+      <h1>Documentation</h1>
+      <p class="muted">Everything about running and using {{BRAND}} on Discord and Telegram.</p>
+
+      <h2 id="quickstart">Quick start</h2>
+      <div class="tile">
+        <b>Discord</b> — a server admin clicks the invite, picks the server, approves the permissions. That's it: the bot posts a welcome card with a channel picker, three preset buttons, a fresh-launch toggle and a "Test alert" button.
+      </div>
+      <div class="tile">
+        <b>Telegram</b> — add <a href="{{TELEGRAM_ADD}}" target="_blank" rel="noopener">@{{TELEGRAM_USERNAME}}</a> to a group (or add it to a channel as an admin). The bot posts one short welcome message; a group admin taps <em>✅ Use this chat for alerts</em>, picks a preset and can fire a test alert. Nothing to type.
+      </div>
+      <p>Admin commands on Discord need <em>Manage Server</em>; on Telegram only group admins can press setup buttons or run admin commands.</p>
+
+      <h2 id="onboarding">One-click onboarding</h2>
+      <ol>
+        <li><b>Add the bot</b> → it registers the server/chat and posts the welcome card in the system channel (or the first channel it can write to).</li>
+        <li><b>Discord:</b> pick the alerts channel from the dropdown.</li>
+        <li><b>Pick a preset</b> — <span class="ok">🟢 Safe</span>, <span class="warn">🟡 Balanced</span> or 🔴 Degen.</li>
+        <li><b>Optional</b> — toggle ⚡ fresh launches; refine with <code>/quiet</code>, <code>/digest</code>, <code>/pingrole</code> or <code>/setmode</code>.</li>
+        <li><b>🔔 Test alert</b> — sends exactly the style of card your channel will receive.</li>
+      </ol>
+      <p>Everything can be changed later with <code>/setup</code> (re-opens the same card) or the individual commands below. Removed from a server → its alerts stop; re-add it and your previous settings are still there.</p>
+
+      <h2 id="commands">Commands</h2>
+      <p class="muted">23 Discord slash commands (plus two message context menus) and 13 Telegram commands. Admin commands are marked 🔒.</p>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th><th>Discord</th><th>Telegram</th></tr></thead>
+        <tbody>
+          <tr><td><code>/setup</code> 🔒</td><td>Open the one-click onboarding card</td><td>✅</td><td>button</td></tr>
+          <tr><td><code>/status</code></td><td>Live status: channel, preset, filters, quiet/digest, delivery health</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/help</code></td><td>Short command guide</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/start</code></td><td>Welcome message and "add me to a group" buttons</td><td>—</td><td>✅</td></tr>
+          <tr><td><code>/checktoken &lt;mint&gt;</code></td><td>Deep dive on a token: score, band, market cap, ATH, multiple, dev history, flags</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/history [filters]</code></td><td>Browse past scored tokens, e.g. <code>volume&gt;5k band:high</code></td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/top [n]</code></td><td>Top tokens by score</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/milestones [n]</code></td><td>Recent milestone hits</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/leaderboard [days]</code></td><td>Best first callers in this server/group (default 7 days)</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/call &lt;mint&gt;</code></td><td>Record yourself as first caller</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/screen &lt;text&gt;</code></td><td>AI turns plain English into a filter and runs it on history</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/setchannel &lt;channel&gt;</code> 🔒</td><td>Set the alerts channel</td><td>✅</td><td>—</td></tr>
+          <tr><td><code>/setfreshchannel &lt;channel&gt;</code> 🔒</td><td>Send fresh-launch callouts to their own channel</td><td>✅</td><td>—</td></tr>
+          <tr><td><code>/togglelaunchalerts &lt;true|false&gt;</code> 🔒</td><td>Turn fresh-launch callouts on or off</td><td>✅</td><td>button</td></tr>
+          <tr><td><code>/setmode [preset] [mode] [filters…]</code> 🔒</td><td>Pick a preset or fine-tune: <code>mode</code>, <code>min_buy_volume</code>, <code>min_volume_5m</code>, <code>max_snipers</code>, <code>min_age_minutes</code>, <code>min_liquidity</code>, <code>max_dev_rugs</code>, <code>reset_filters</code></td><td>✅</td><td>preset only</td></tr>
+          <tr><td><code>/quiet &lt;start&gt; &lt;end&gt; [timezone] · off</code> 🔒</td><td>Pause alerts during night hours, local time (e.g. <code>23 7 Europe/London</code>)</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/digest &lt;minutes&gt;</code> 🔒</td><td>Batch fresh launches into one message every N minutes (0 = instant)</td><td>✅</td><td>✅</td></tr>
+          <tr><td><code>/pingrole [role]</code> 🔒</td><td>Ping a role on HIGH-band alerts only</td><td>✅</td><td>—</td></tr>
+          <tr><td><code>/devtrack &lt;true|false&gt;</code> 🔒</td><td>Dev-wallet tracking on/off</td><td>✅</td><td>—</td></tr>
+          <tr><td><code>/addwallet</code> <code>/removewallet</code> <code>/resetwallets</code> <code>/listwallets</code> <code>/importwallets</code></td><td>Smart-wallet watcher (add/remove are 🔒, list is open)</td><td>✅</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <p><b>Discord message context menus</b> (right-click a message → Apps): <em>📋 Copy CA / Wallet</em> (shows the address with chart/explorer links, private to you) and <em>🎯 Track as call</em> (records the message author as first caller). Both work even with message scanning turned off.</p>
+      <p class="muted">Telegram commands run in the group chat. In private, the bot explains how to add it to a group.</p>
+
+      <h2 id="alerts">Alert types</h2>
+      <h3>⚡ Fresh launch <span class="muted" style="font-weight:400">— "just launched"</span></h3>
+      <p>A pump.fun token seen for the first time is held <b>5 seconds</b> and re-checked. If its market cap dropped more than 25% or the dev sold in that window, it is dropped silently. Survivors post once. With <b>digest</b> on, fresh launches are batched into one message every N minutes instead.</p>
+      <h3>🎯 Scored band <span class="muted" style="font-weight:400">— LOW · MEDIUM · HIGH</span></h3>
+      <p>Each tracked token is scored 0–100 (volume, buy-side flow, buyer quality, dev history, snipers, red flags). When it enters a band allowed for your channel (and passes your filters) you get a card with the numbers, an AI note on MEDIUM/HIGH, and buttons for DexScreener, Solscan and the chart. LOW = 35–54, MEDIUM = 55–74, HIGH = 75+. HIGH re-alerts at most once per 30 minutes per token. With <code>/pingrole</code> set, only HIGH-band alerts ping it.</p>
+      <h3>🔥 Migration</h3>
+      <p>Token graduates from pump.fun to Raydium → a migration card with the updated metrics.</p>
+      <h3>📈 Milestones</h3>
+      <p>2×, 5×, 10×, 25×, 50×, 100× then every 100×, measured from the all-time high (never downgraded when a token cools off). If your server recorded a first caller, the milestone names them and their entry market cap. On Telegram, milestones reply to the last band card for that token.</p>
+      <h3>⚠️ Rug follow-up</h3>
+      <p>For tokens you were alerted on: if liquidity falls ≥70% (LP pull) or price falls ≥80% from ATH (collapse), a red card shows entry market cap, current market cap, the caller (if any) and what happened. One message per token.</p>
+      <h3>👛 Smart wallets</h3>
+      <p>Buys by your tracked wallets are clustered; when 2+ tracked wallets buy the same token within a window, a signal card with the reasons is posted (plus dev-wallet alerts when dev tracking is on).</p>
+
+      <h2 id="presets">Presets &amp; filters</h2>
+      <table>
+        <thead><tr><th>Preset</th><th>Alert bands</th><th>Built-in filters</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ok">🟢 Safe</span></td><td>HIGH only</td><td>liquidity ≥ $5,000 · dev rugs = 0 · snipers ≤ 5 · age ≥ 60s</td></tr>
+          <tr><td><span class="warn">🟡 Balanced</span></td><td>MEDIUM + HIGH</td><td>none</td></tr>
+          <tr><td>🔴 Degen</td><td>LOW + MEDIUM + HIGH</td><td>none</td></tr>
+        </tbody>
+      </table>
+      <p>Pick a preset from the onboarding card, <code>/setup</code>, or <code>/setmode preset:safe</code>. Fine-tune afterwards with <code>/setmode min_liquidity:5000 max_snipers:4 min_buy_volume:2000</code> (0 switches a filter off; <code>reset_filters:True</code> clears them all).</p>
+      <p><b>Filter string</b> used by <code>/history</code>, <code>/screen</code> and the API:</p>
+      <pre><code>volume&gt;5000      buyvol&gt;2000     vol24&gt;50k      liq&gt;3k
+mc&gt;5k mc&lt;50k    mc:5k-20k       band:high      age&lt;30m  age:10m-1h</code></pre>
+      <p>Keys: <code>volume</code> (1h USD), <code>buyvol</code> (real buy-side 1h), <code>vol24</code>, <code>liq</code>, <code>mc</code>, <code>band</code>, <code>age</code> (s/m/h/d). Numbers accept <code>k</code>/<code>m</code>/<code>b</code> and an optional <code>$</code>. Conditions are AND-ed; separate multiple bands with spaces (<code>high medium</code>).</p>
+
+      <h2 id="telegram">Telegram specifics</h2>
+      <ul>
+        <li><b>Add to group</b>: tap <a href="{{TELEGRAM_ADD}}" target="_blank" rel="noopener">Add to group</a>, or message <a href="https://t.me/{{TELEGRAM_USERNAME}}" target="_blank" rel="noopener">@{{TELEGRAM_USERNAME}}</a> in private for <code>/start</code> and <code>/help</code>.</li>
+        <li><b>Works with privacy mode on</b>: alerts, buttons and commands need nothing else. Automatic first-caller detection from plain messages needs the bot to be a group admin with privacy mode disabled — otherwise use <code>/call &lt;mint&gt;</code>.</li>
+        <li><b>Rate limits</b>: Telegram allows roughly 20 messages per minute per group. The delivery queue paces itself (≤18/min per chat) and holds the rest; for very busy groups turn on <code>/digest 10</code> so fresh launches arrive as one message.</li>
+        <li><b>Welcome message buttons</b>: ✅ Use this chat for alerts → preset buttons (🟢 🟡 🔴) → ⚡ Fresh launches ON/OFF → 🔔 Send test alert. Only group admins can press them.</li>
+        <li><b>Re-opening settings</b>: send <code>/start</code> in the group (or re-add the bot) to get the settings buttons again, or use <code>/setmode</code>.</li>
+      </ul>
+
+      <h2 id="calls">Calls &amp; leaderboard</h2>
+      <p>A <b>call</b> is the first time a member posts a token's contract address in your server (or uses <code>/call</code>, or "🎯 Track as call" from a message's context menu). The first caller is kept with their entry market cap. <code>/leaderboard [days]</code> ranks callers by their best peak multiple (default 7 days, top 10). Milestones and rug follow-ups credit the first caller automatically.</p>
+
+      <h2 id="ai">AI features</h2>
+      <ul>
+        <li><b>Analyst note</b> on MEDIUM/HIGH band cards: one factual sentence written only from the computed numbers and red flags. Runs on a cheap model, cached, and skipped entirely when no AI key is configured.</li>
+        <li><b><code>/screen</code></b>: e.g. <code>/screen tokens with volume over 20k, mc under 150k, high band</code> → the model returns a filter in the grammar above, the bot validates it and runs it against history. If the request can't be expressed, it says so.</li>
+      </ul>
+      <p class="muted">Configure with <code>AI_API_KEY</code>, <code>AI_BASE_URL</code> (any OpenAI-compatible endpoint) and <code>AI_MODEL</code> (default <code>gpt-4o-mini</code>).</p>
+
+      <h2 id="api">API reference</h2>
+      <p>Read-only JSON, no key. Rate limit: 60 requests/minute per IP (429 with <code>Retry-After</code>).</p>
+      <table>
+        <thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /api/tokens?sort=score&amp;limit=20&amp;offset=0</code></td><td>Latest scored tokens with market data</td></tr>
+          <tr><td><code>GET /api/tokens/{mint}</code></td><td>One token's latest snapshot</td></tr>
+          <tr><td><code>GET /api/milestones?limit=20</code></td><td>Recent milestone hits</td></tr>
+          <tr><td><code>GET /api/history?filter=volume&gt;5k&amp;limit=20</code></td><td>History search using the filter grammar</td></tr>
+          <tr><td><code>GET /api/stats</code></td><td>Counts: servers/groups, tokens tracked, alerts sent</td></tr>
+          <tr><td><code>GET /health</code></td><td><code>{"status":"ok","discord":true,"telegram":"@{{TELEGRAM_USERNAME}}"}</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="hosting">Hosting &amp; environment variables</h2>
+      <p>One process runs everything: <code>python -u main.py</code> — the HTTP site/API, the Discord gateway, the Telegram webhook, the scanner and the delivery queue. The repo includes <code>render.yaml</code> (Render Blueprint).</p>
+      <table>
+        <thead><tr><th>Variable</th><th>Required</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>DATABASE_URL</code></td><td>yes</td><td>Postgres (Neon, Supabase pooler, Render Postgres…). Schema is created/upgraded automatically on boot.</td></tr>
+          <tr><td><code>DISCORD_TOKEN</code></td><td>yes</td><td>Bot token from the Discord Developer Portal.</td></tr>
+          <tr><td><code>TELEGRAM_BOT_TOKEN</code></td><td>optional</td><td>From @BotFather. Leave empty to run Discord-only.</td></tr>
+          <tr><td><code>PUBLIC_BASE_URL</code></td><td>recommended</td><td>e.g. <code>https://your-service.onrender.com</code>. With it, Telegram uses webhooks. Without it, Telegram falls back to long polling (fine locally).</td></tr>
+          <tr><td><code>TELEGRAM_WEBHOOK_SECRET</code></td><td>recommended</td><td>Random string; part of the webhook URL and verified via Telegram's secret header. render.yaml generates one.</td></tr>
+          <tr><td><code>HELIUS_API_KEY</code>, <code>HELIUS_WEBHOOK_SECRET</code>, <code>WEBHOOK_BASE_URL</code></td><td>no</td><td>Helius enrichment and wallet webhooks.</td></tr>
+          <tr><td><code>SOLANA_RPC_URL</code>, <code>SOLANA_RPC_FALLBACK_URL</code></td><td>recommended</td><td>Use a private RPC (Helius/QuickNode) for production.</td></tr>
+          <tr><td><code>AI_API_KEY</code>, <code>AI_BASE_URL</code>, <code>AI_MODEL</code></td><td>no</td><td>Any OpenAI-compatible endpoint; defaults to OpenAI <code>gpt-4o-mini</code>.</td></tr>
+          <tr><td><code>ENABLE_MESSAGE_SCANNING</code></td><td>no</td><td>Default <code>true</code>. <code>false</code> drops the Discord Message Content intent; <code>/call</code> and the context menus still work.</td></tr>
+          <tr><td><code>BRAND_NAME</code>, <code>DISCORD_INVITE_URL</code></td><td>no</td><td>Name in footers/homepage; invite link shown on the homepage (auto-built from the token when empty).</td></tr>
+          <tr><td><code>PORT</code></td><td>auto</td><td>Set by Render.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>Render free tier:</b> one always-on web service fits in the 750 free instance-hours per month, but free services sleep after 15 minutes without inbound HTTP traffic (a sleeping bot misses alerts). Either use a Starter instance, or keep it awake with a 5-minute external ping to <code>/health</code>. Use an external Postgres (Neon/Supabase): Render's free Postgres expires after 30 days.</div>
+      <p>Only one instance may run the bots at a time — a Postgres advisory lock makes a second instance wait in standby (still answering <code>/health</code>) until the first exits, which is what happens during zero-downtime deploys.</p>
+
+      <h2 id="privacy">Privacy</h2>
+      <ul>
+        <li><b>Discord</b>: with message scanning on, message content is inspected in memory for Solana contract addresses; a message without a CA is ignored and never stored. For a detected call we store: server id, channel/message id, author id and display name, contract address, entry market cap and call time. Disable with <code>ENABLE_MESSAGE_SCANNING=false</code>.</li>
+        <li><b>Telegram</b>: with privacy mode on (default) the bot only receives commands and button taps. We store the group id/title, the alerts chat id and your settings.</li>
+        <li>No wallet access, no private keys, no user accounts, no ads.</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <details class="tile"><summary><b>The bot isn't posting.</b></summary><p>Run <code>/status</code>: it shows the alerts channel, preset, quiet/digest settings and 24h delivery counts (sent · queued · failed). Most common causes: channel deleted or no permission to post, or the band setting excludes everything. Try <code>/setup</code> → 🔔 Test alert.</p></details>
+      <details class="tile"><summary><b>Will it spam my server?</b></summary><p>Tune it: <span class="ok">Safe</span> preset for HIGH-only, <code>/digest 10</code> to batch fresh launches, <code>/setmode mode:medium</code>, and <code>/quiet 23 7</code> for night hours.</p></details>
+      <details class="tile"><summary><b>Can I run my own copy?</b></summary><p>Yes — copy the folder, create a Discord bot and (optionally) a Telegram bot, set the env vars above, <code>pip install -r requirements.txt</code>, <code>python -u main.py</code>. Deploy on Render with the included <code>render.yaml</code>.</p></details>
+
+      <footer>
+        <div>© {{YEAR}} {{BRAND}} · Not financial advice</div>
+        <div><a href="/">Home</a> · <a href="/api/tokens">API</a> · <a href="/health">Status</a></div>
+      </footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>

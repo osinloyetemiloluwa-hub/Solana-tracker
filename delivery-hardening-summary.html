@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana-tracker — Delivery Reliability Hardening</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #12161f; --panel2: #171c28; --line: #232a3a;
+    --text: #e6e9f0; --muted: #8b93a7; --accent: #9945ff; --accent2: #14f195;
+    --red: #ff5c7a; --amber: #ffb454; --blue: #4cc2ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; padding: 32px 20px 64px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header.hero { text-align: center; padding: 28px 0 8px; }
+  .badge { display: inline-block; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent2); border: 1px solid #1f4d3a; background: #0e241c; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+  h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0 8px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 10px; text-align: center; }
+  .stat .n { font-size: 26px; font-weight: 800; }
+  .stat .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .stat.green .n { color: var(--accent2); } .stat.purple .n { color: var(--accent); } .stat.blue .n { color: var(--blue); } .stat.amber .n { color: var(--amber); }
+  section { margin-top: 34px; }
+  h2 { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  h2 .file { color: var(--accent2); font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 16px; }
+  .hint { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+  .card .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sev { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
+  .sev.high { background: #3a1520; color: var(--red); border: 1px solid #5c2233; }
+  .sev.med { background: #3a2a12; color: var(--amber); border: 1px solid #5c451f; }
+  .sev.low { background: #12293a; color: var(--blue); border: 1px solid #1f425c; }
+  .card h3 { font-size: 15.5px; font-weight: 700; }
+  .card p { color: #c3c9d8; font-size: 14px; margin-top: 6px; }
+  .card p b { color: var(--text); }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .ba div { border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .before { background: #1d1218; border: 1px solid #3a1f2b; color: #d8a7b4; }
+  .after { background: #0f1f18; border: 1px solid #1f3d2e; color: #a7d8c0; }
+  .ba .tag { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; opacity: .8; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; background: #0d1119; border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: #d7b8ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; }
+  td.f { font-family: "SF Mono", Menlo, Consolas, monospace; color: var(--accent2); white-space: nowrap; }
+  .pass { color: var(--accent2); font-weight: 700; }
+  pre { background: #0d1119; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 13px; overflow-x: auto; color: #c9d1e3; }
+  .note { background: #241a0d; border: 1px solid #4d3a17; border-radius: 12px; padding: 14px 18px; font-size: 14px; color: #ecd9b0; }
+  .note b { color: var(--amber); }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 40px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } .ba { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">Audit + Hardening · Delivery Path</span>
+    <h1>Solana-tracker <span class="grad">Delivery Reliability</span></h1>
+    <p class="sub">Full audit of the alert delivery path — scanner → outbox → Postgres → workers → Discord / Telegram senders. 9 bugs found and fixed, all covered by tests.</p>
+    <div class="stats">
+      <div class="stat purple"><div class="n">9</div><div class="l">Bugs fixed</div></div>
+      <div class="stat green"><div class="n">141</div><div class="l">Tests passing</div></div>
+      <div class="stat blue"><div class="n">17</div><div class="l">New tests</div></div>
+      <div class="stat amber"><div class="n">12</div><div class="l">Files changed</div></div>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="file">outbox.py</span> — the core</h2>
+    <p class="hint">Workers, pacing, quiet hours, retries and bookkeeping.</p>
+
+    <div class="card">
+      <div class="top"><span class="sev high">High</span><h3>Quiet hours leaked on retries</h3></div>
+      <p>A row whose backoff landed inside a quiet window was delivered anyway — waking the chat at 3am. Quiet settings are now stored in the payload at publish time, and the worker holds any retry that lands in a quiet window until the window ends (without burning an attempt).</p>
+      <div class="ba">
+        <div class="before"><span class="tag">Before</span>Retry at 03:12 → message sent during quiet hours</div>
+        <div class="after"><span class="tag">After</span>Retry at 03:12 → requeued until 07:00, attempts unchanged</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev high">High</span><h3>Bookkeeping failure could dead-letter a delivered message</h3></div>
+      <p>If the send succeeded but recording it failed (DB blip), the row was treated as a send failure: re-sent up to 6 times, then dead-lettered — the user got 6 duplicate alerts and the row died. Send and bookkeeping are now separated; the row stays locked and is reclaimed (at-least-once) instead.</p>
+      <div class="ba">
+        <div class="before"><span class="tag">Before</span>Send OK + record fails → counted as failed → 6 duplicates → dead</div>
+        <div class="after"><span class="tag">After</span>Send OK + record fails → logged loudly, row reclaimed &amp; re-sent once</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev med">Medium</span><h3>One bad row could stall a whole batch</h3></div>
+      <p>A DB error while recording one row's failure abandoned the other 24 claimed rows — they sat locked for 120s. Each row is now isolated: one row's bookkeeping crash can't block the rest of the batch.</p>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev med">Medium</span><h3>Hot loop under backlog + pacing</h3></div>
+      <p>When every claimed row was pacing-requeued, the worker spun on the DB with no sleep. It now sleeps when a batch produced zero send attempts — and still drains everything once the window opens (verified by test).</p>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev med">Medium</span><h3>A hung send could stall a platform forever</h3></div>
+      <p>Sends are now wrapped in <code>asyncio.wait_for</code> with a 60s timeout (<code>OUTBOX_SEND_TIMEOUT_SECONDS</code>). One stuck Discord/Telegram call can no longer freeze the whole worker.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="file">db.py</span></h2>
+    <div class="card">
+      <div class="top"><span class="sev high">High</span><h3>Partial fan-out on publish</h3></div>
+      <p><code>enqueue_outbox</code> inserted one row per target in separate transactions — a mid-loop DB error left half the servers with the alert and half without. All rows now land in a single transaction: a publish reaches every target or none.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="file">bot.py</span> · <span class="file">telegram_bot.py</span> — the senders</h2>
+    <p class="hint">Permanent-error mapping and graceful degradation.</p>
+
+    <div class="card">
+      <div class="top"><span class="sev high">High</span><h3>Deleted channels burned 6 retries</h3></div>
+      <p>Discord <code>NotFound</code> (deleted channel) and Telegram <code>TelegramNotFound</code> / <code>TelegramUnauthorizedError</code> (chat gone, bot kicked, bad token) were retried 6 times over ~15 minutes before dead-lettering. They now dead-letter immediately. Discord 4xx (e.g. invalid embed) likewise; 5xx still retries.</p>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev med">Medium</span><h3>Render failures burned 6 retries</h3></div>
+      <p>Renderers are pure functions, so a malformed payload fails identically on every retry. Both senders now mark render errors permanent and dead-letter at once.</p>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="sev high">High</span><h3>One bad photo or tag could lose an alert</h3></div>
+      <p>A dead image URL used to fail the whole send. Now the text is delivered instead. HTML that Telegram can't parse (e.g. a truncated tag) is resent as plain text. And <code>truncate_html()</code> in <code>telegram_render.py</code> guarantees truncation never slices through a tag or entity.</p>
+      <div class="ba">
+        <div class="before"><span class="tag">Before</span>Photo 404 / sliced <code>&lt;b</code> → 6 retries → alert lost</div>
+        <div class="after"><span class="tag">After</span>Text-only fallback / plain-text resend → alert delivered</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="file">wallet_signals.py</span></h2>
+    <div class="card">
+      <div class="top"><span class="sev med">Medium</span><h3><code>wallet_buy</code> alerts ignored quiet hours entirely</h3></div>
+      <p>Settings were fetched but dropped before publishing, so wallet alerts never respected quiet hours — at publish or retry. The quiet-window fields are now carried into the published target like every other alert type.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Files changed</h2>
+    <table>
+      <tr><th>File</th><th>What changed</th></tr>
+      <tr><td class="f">outbox.py</td><td>Quiet-gated retries, send timeout, bookkeeping separation, per-row isolation, hot-loop guard</td></tr>
+      <tr><td class="f">db.py</td><td>Atomic multi-row enqueue (single transaction)</td></tr>
+      <tr><td class="f">bot.py</td><td>Discord: NotFound/4xx permanent, render errors permanent, ping-role hardening</td></tr>
+      <tr><td class="f">telegram_bot.py</td><td>Telegram: NotFound/Unauthorized permanent, photo + HTML fallbacks</td></tr>
+      <tr><td class="f">telegram_render.py</td><td><code>truncate_html()</code> + <code>strip_html()</code> helpers</td></tr>
+      <tr><td class="f">wallet_signals.py</td><td>Quiet-window fields carried into published target</td></tr>
+      <tr><td class="f">config.py</td><td><code>OUTBOX_SEND_TIMEOUT_SECONDS = 60</code></td></tr>
+      <tr><td class="f">tests/ (4 files)</td><td>17 new tests covering every fix</td></tr>
+      <tr><td class="f">README.md</td><td>Quiet-hours behavior documented</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Test results</h2>
+    <div class="card">
+      <p><span class="pass">✓ 141 passed</span> · 5 deselected (live-integration) · 2.6s<br>
+      124 pre-existing tests still green + 17 new: quiet-gated retries, send timeout, bookkeeping separation, worker isolation, pacing drain, atomic enqueue, permanent-error mapping (Discord + Telegram), photo/HTML fallbacks, safe truncation, wallet quiet fields.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Push to GitHub</h2>
+    <pre>git clone https://github.com/osinloyetemiloluwa-hub/Solana-tracker.git
+# copy the changed files from the workspace Solana-tracker/ folder, then:
+git add -A
+git commit -m "Harden outbox delivery: quiet-gated retries, permanent-error
+mapping, atomic fan-out, send timeouts, HTML-safe truncation"
+git push</pre>
+  </section>
+
+  <section>
+    <div class="note"><b>Heads-up:</b> <code>asyncpg==0.29.0</code> in <code>requirements.txt</code> fails to install on Python 3.13 (no prebuilt wheel) — bump to <code>asyncpg&gt;=0.30</code> before your next Render deploy.</div>
+  </section>
+
+  <footer>Solana-tracker 3.0 · delivery reliability pass · all changes in the workspace <b>Solana-tracker/</b> folder</footer>
+
+</div>
+</body>
+</html>
